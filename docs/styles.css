@@ -22,7 +22,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   scrollbar-color: #991b1b #040406;
 }
 
@@ -365,9 +364,11 @@ body[data-wallpaper='1'] .wallpaper-hud {
 .pose-meter__fill {
   display: block;
   height: 100%;
-  width: 0%;
+  width: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
   background: linear-gradient(90deg, #991b1b, #ef4444);
-  transition: width 0.08s linear;
 }
 
 .pose-meter__label {

@@ -1,4 +1,4 @@
-// Scroll-Scrubbed Obsidian Noir Boy Portrait + Dynamic Black & Crimson Studio Lighting Rig
+// 60/120fps Delta-Normalized Obsidian Noir Boy Portrait + Crimson Studio Stage
 (() => {
   const params = new URLSearchParams(window.location.search);
   const isWallpaperMode = params.get("wallpaper") === "1";
@@ -17,6 +17,7 @@
 
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
   const scrollState = { raw: 0, current: 0 };
+  let lastLabel = "";
 
   function computeScrollProgress() {
     if (isWallpaperMode) return scrollState.raw;
@@ -25,11 +26,15 @@
     return Math.max(0, Math.min(1, window.scrollY / scrubWindow));
   }
 
-  window.addEventListener("pointermove", (e) => {
-    if (isWallpaperMode) return;
-    pointer.tx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2.0;
-    pointer.ty = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2.0;
-  });
+  window.addEventListener(
+    "pointermove",
+    (e) => {
+      if (isWallpaperMode) return;
+      pointer.tx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2.0;
+      pointer.ty = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2.0;
+    },
+    { passive: true }
+  );
 
   window.addEventListener(
     "scroll",
@@ -38,6 +43,7 @@
       if (reduceMotion) {
         scrollState.current = scrollState.raw;
         updatePoseUI(scrollState.current);
+        renderFrame(0, 0.016);
       }
     },
     { passive: true }
@@ -45,17 +51,22 @@
 
   function updatePoseUI(p) {
     if (fillEl) {
-      fillEl.style.width = `${(p * 100).toFixed(1)}%`;
+      fillEl.style.transform = `scaleX(${Math.max(0, Math.min(1, p)).toFixed(4)})`;
     }
     if (statusEl) {
+      let nextLabel;
       if (p < 0.16) {
-        statusEl.textContent = "GLASSES ON · SCROLL TO LOOK UP";
+        nextLabel = "GLASSES ON · SCROLL TO LOOK UP";
       } else if (p < 0.52) {
-        statusEl.textContent = "UNMASKING · LOWERING GLASSES";
+        nextLabel = "UNMASKING · LOWERING GLASSES";
       } else if (p < 0.85) {
-        statusEl.textContent = "LOOKING UP · EYES REVEALED";
+        nextLabel = "LOOKING UP · EYES REVEALED";
       } else {
-        statusEl.textContent = "UNMASKED · UPWARD GAZE";
+        nextLabel = "UNMASKED · UPWARD GAZE";
+      }
+      if (nextLabel !== lastLabel) {
+        lastLabel = nextLabel;
+        statusEl.textContent = nextLabel;
       }
     }
   }
@@ -63,6 +74,7 @@
   const gl = canvas.getContext("webgl", {
     alpha: false,
     antialias: false,
+    powerPreference: "high-performance",
     preserveDrawingBuffer: isWallpaperMode,
   });
 
@@ -75,6 +87,7 @@
     }
   `;
 
+  // Fast fillrate shader optimized for locked 60/120fps on desktop and mobile GPUs
   const fragSrc = `
     precision highp float;
     uniform vec2 u_res;
@@ -86,26 +99,9 @@
     uniform sampler2D u_atlas;
     varying vec2 v_uv;
 
-    float hash(vec2 p) {
-      p = fract(p * vec2(127.1, 311.7));
-      p += dot(p, p + 34.23);
-      return fract(p.x * p.y);
-    }
-
-    float noise(vec2 p) {
-      vec2 i = floor(p);
-      vec2 f = fract(p);
-      f = f * f * (3.0 - 2.0 * f);
-      float a = hash(i);
-      float b = hash(i + vec2(1.0, 0.0));
-      float c = hash(i + vec2(0.0, 1.0));
-      float d = hash(i + vec2(1.0, 1.0));
-      return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
-    }
-
     vec3 sampleAtlasFrame(float idx, vec2 localUv) {
       float col = mod(idx, 4.0);
-      float row = floor(idx / 4.0);
+      float row = floor(idx * 0.25);
       vec2 uv = vec2(
         (col + clamp(localUv.x, 0.004, 0.996)) * 0.25,
         (row + clamp(localUv.y, 0.004, 0.996)) * 0.5
@@ -117,7 +113,8 @@
       float t = clamp(progress, 0.0, 1.0) * 6.0;
       float i0 = floor(t);
       float i1 = min(6.0, i0 + 1.0);
-      float blend = smoothstep(0.0, 1.0, t - i0);
+      // Crisp transition curve keeps finger/glasses silhouettes sharp while flowing smoothly at 50-120fps
+      float blend = smoothstep(0.28, 0.72, t - i0);
       vec3 c0 = sampleAtlasFrame(i0, localUv);
       vec3 c1 = sampleAtlasFrame(i1, localUv);
       return mix(c0, c1, blend);
@@ -129,81 +126,70 @@
 
       float deskMix = smoothstep(0.75, 1.08, aspect.x);
       float lookShift = clamp(u_progress, 0.0, 1.0);
+      float breath = sin(u_phase);
 
-      // Desktop places the bust cleanly on the right; mobile frames it cleanly below the hero meter; wallpaper keeps hair clear of top badge
+      // Continuous subtle camera & pose lift synced smoothly with scroll + idle breath
       float targetX = mix(0.0, 0.23, deskMix);
-      float targetY = mix(-0.225, -0.02, deskMix) + lookShift * mix(0.015, 0.022, deskMix);
+      float targetY = mix(-0.225, -0.02, deskMix) + lookShift * mix(0.018, 0.028, deskMix) + breath * 0.004;
       if (u_wallpaper > 0.5) {
         targetX = 0.22;
-        targetY = -0.065 + lookShift * 0.016;
+        targetY = -0.065 + lookShift * 0.018 + breath * 0.003;
       }
 
-      vec2 center = vec2(aspect.x * targetX, targetY) + vec2(u_ptr.x * 0.018, -u_ptr.y * 0.014);
+      vec2 center = vec2(aspect.x * targetX, targetY) + vec2(u_ptr.x * 0.020, -u_ptr.y * 0.015);
       vec2 dp = p - center;
 
-      // 1. Pitch-Black & Crimson Red Studio Cyclorama Backdrop
+      // 1. Fast Black & Crimson Studio Lighting Cyclorama
       vec3 studioCol = vec3(0.014, 0.012, 0.018);
+      vec2 lightCenter = center + vec2(u_ptr.x * 0.085, 0.06 - u_ptr.y * 0.060 + lookShift * 0.065);
+      vec2 ld = (p - lightCenter) * vec2(0.88, 1.05);
+      float distDome = length(ld);
 
-      // Backlight crimson dome anchored cleanly behind the figure's head & shoulders
-      vec2 lightCenter = center + vec2(u_ptr.x * 0.075, 0.06 - u_ptr.y * 0.055 + lookShift * 0.06);
-      float distDome = length((p - lightCenter) * vec2(0.88, 1.05));
-      float haloStrength = 0.55 + 0.30 * lookShift + 0.06 * sin(u_phase);
+      float haloStrength = 0.56 + 0.30 * lookShift + 0.06 * breath;
       float crimsonDome = exp(-distDome * 2.55) * haloStrength;
       float outerMist = exp(-distDome * 1.15) * 0.24;
 
-      // Soft overhead volumetric crimson studio spotlight cone
-      vec2 rayDelta = p - vec2(lightCenter.x + 0.05, 0.62);
-      float coneAngle = atan(rayDelta.x, -rayDelta.y);
-      float coneMask = exp(-abs(coneAngle + 0.06) * 3.1) * smoothstep(1.35, 0.05, length(rayDelta));
-      float rayRipple = 0.85 + 0.15 * noise(vec2(coneAngle * 5.0 + u_phase * 0.25, u_phase * 0.3));
+      // Directional softbox spotlight beam using cheap dot product (no atan/trig stall)
+      vec2 beamOrigin = vec2(lightCenter.x + 0.05, 0.62);
+      vec2 toPixel = p - beamOrigin;
+      float beamDist = length(toPixel);
+      vec2 beamDir = toPixel / max(0.001, beamDist);
+      float align = clamp(dot(beamDir, normalize(vec2(-0.07, -1.0))), 0.0, 1.0);
+      float coneMask = pow(align, 10.0) * smoothstep(1.38, 0.08, beamDist);
 
       studioCol += vec3(0.58, 0.04, 0.06) * crimsonDome;
-      studioCol += vec3(0.95, 0.12, 0.15) * pow(crimsonDome, 2.2) * 0.72;
+      studioCol += vec3(0.95, 0.12, 0.15) * (crimsonDome * crimsonDome) * 0.72;
       studioCol += vec3(0.32, 0.02, 0.03) * outerMist;
-      studioCol += vec3(0.45, 0.04, 0.05) * coneMask * rayRipple * (0.28 + 0.14 * lookShift);
+      studioCol += vec3(0.46, 0.04, 0.05) * coneMask * (0.28 + 0.15 * lookShift);
 
-      // Crisp circular studio embers drifting softly upward (no grid-square cells)
-      if (u_wallpaper < 0.5) {
-        vec2 gridPos = p * 26.0 - vec2(0.0, u_phase * 0.55);
-        vec2 cellId = floor(gridPos);
-        vec2 cellUv = fract(gridPos);
-        float rnd = hash(cellId);
-        float trigger = step(0.985, rnd);
-        vec2 speckCenter = vec2(0.25 + 0.5 * hash(cellId + 3.1), 0.25 + 0.5 * hash(cellId + 7.7));
-        float speck = smoothstep(0.16, 0.02, length(cellUv - speckCenter)) * trigger * outerMist;
-        studioCol += vec3(0.96, 0.28, 0.28) * speck * 0.55;
-      }
-
-      // 2. Sculpted Full-Black Boy Sequence (7 poses mapped to scroll & parallax)
+      // 2. Sculpted Pitch-Black Boy Sequence with continuous sub-pixel perspective lift
       vec3 finalCol = studioCol;
       if (u_hasAtlas > 0.5) {
-        float scale = mix(0.68, 0.96, deskMix) * (1.0 + lookShift * 0.045);
+        float scale = mix(0.68, 0.96, deskMix) * (1.0 + lookShift * 0.052 + breath * 0.004);
         if (u_wallpaper > 0.5) {
-          scale = 0.90 * (1.0 + lookShift * 0.032);
+          scale = 0.90 * (1.0 + lookShift * 0.035);
         }
 
         vec2 d = dp / scale;
-        // Subtle 3D head parallax shift on pointer + look-up
         vec2 localUv = vec2(d.x + 0.5, 0.5 - d.y);
-        localUv.x += u_ptr.x * 0.008 * (1.0 - smoothstep(0.0, 1.0, localUv.y));
-        localUv.y += u_ptr.y * 0.006 * (1.0 - smoothstep(0.0, 1.0, localUv.y));
+        // Continuous 3D parallax pitch & crimson rim responsiveness
+        localUv.x += u_ptr.x * 0.009 * (1.0 - localUv.y);
+        localUv.y += (u_ptr.y * 0.007 - lookShift * 0.006) * (1.0 - localUv.y);
 
         if (abs(d.x) < 0.5 && abs(d.y) < 0.5) {
           vec3 boyTex = sampleBoySequence(localUv, lookShift);
           float luma = dot(boyTex, vec3(0.299, 0.587, 0.114));
 
-          // Soft border feather so black portrait edges dissolve cleanly into pitch-black studio ground
           float rectFeather =
             smoothstep(0.50, 0.36, abs(d.x)) *
             smoothstep(0.50, 0.36, abs(d.y));
 
-          // Lock deep obsidian shadow interior over head, jaw, neck, and jacket chest
           float headMask = smoothstep(0.25, 0.15, length((d - vec2(0.01, 0.14)) * vec2(1.18, 0.86)));
           float torsoMask = smoothstep(0.42, 0.23, length((d - vec2(0.02, -0.24)) * vec2(0.95, 1.15)));
           float bodyInterior = clamp(max(headMask, torsoMask), 0.0, 1.0);
 
           float rimSignal = max(0.0, boyTex.r - max(boyTex.g, boyTex.b));
-          vec3 litBoy = boyTex + vec3(0.65, 0.05, 0.07) * rimSignal * (0.24 + 0.34 * lookShift + abs(u_ptr.x) * 0.22);
+          vec3 litBoy = boyTex + vec3(0.65, 0.05, 0.07) * rimSignal * (0.24 + 0.34 * lookShift + abs(u_ptr.x) * 0.24);
 
           vec3 backdropUnderRim = studioCol * (1.0 - bodyInterior);
           vec3 compositedBoy = max(litBoy, backdropUnderRim * smoothstep(0.14, 0.015, luma));
@@ -211,7 +197,6 @@
         }
       }
 
-      // Clean radial cinema vignette
       float vig = smoothstep(1.65, 0.28, length(p));
       finalCol *= mix(0.55, 1.03, vig);
 
@@ -271,13 +256,13 @@
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
       atlasReady = true;
       window.__atlasLoaded = true;
-      if (isWallpaperMode) renderFrame(0);
+      if (isWallpaperMode) renderFrame(0, 0.016);
     };
     img.src = "./assets/boy-atlas.jpg";
   }
 
   function resize() {
-    const dpr = isWallpaperMode ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = isWallpaperMode ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.25);
     const w = Math.max(1, Math.floor(window.innerWidth * dpr));
     const h = Math.max(1, Math.floor(window.innerHeight * dpr));
     canvas.width = w;
@@ -285,12 +270,14 @@
     if (gl) gl.viewport(0, 0, w, h);
   }
 
-  function renderFrame(phase) {
-    pointer.x += (pointer.tx - pointer.x) * 0.08;
-    pointer.y += (pointer.ty - pointer.y) * 0.08;
+  function renderFrame(phase, dt) {
     if (!isWallpaperMode) {
+      const ptrAlpha = 1.0 - Math.exp(-8.5 * dt);
+      const scrollAlpha = 1.0 - Math.exp(-11.5 * dt);
+      pointer.x += (pointer.tx - pointer.x) * ptrAlpha;
+      pointer.y += (pointer.ty - pointer.y) * ptrAlpha;
       scrollState.raw = computeScrollProgress();
-      scrollState.current += (scrollState.raw - scrollState.current) * 0.14;
+      scrollState.current += (scrollState.raw - scrollState.current) * scrollAlpha;
       updatePoseUI(scrollState.current);
     }
 
@@ -312,14 +299,14 @@
     return t * t * (3 - 2 * t);
   }
 
-  // Used during headless GIF capture: seamless periodic cycle (hold resting -> lookup & remove glasses -> hold up -> ease back)
+  // Headless capture driver: continuous 50fps periodic hold-and-reveal cycle
   window.__renderCaptureFrame = (tNorm) => {
     const phase = tNorm * Math.PI * 2.0;
     let p = 0;
-    if (tNorm < 0.14) {
+    if (tNorm < 0.10) {
       p = 0.0;
     } else if (tNorm < 0.50) {
-      p = smoothstep01((tNorm - 0.14) / 0.36);
+      p = smoothstep01((tNorm - 0.10) / 0.40);
     } else if (tNorm < 0.72) {
       p = 1.0;
     } else {
@@ -327,21 +314,24 @@
     }
     scrollState.raw = p;
     scrollState.current = p;
-    pointer.x = Math.sin(phase) * 0.16;
-    pointer.y = Math.cos(phase) * 0.08;
-    renderFrame(phase);
+    pointer.x = Math.sin(phase) * 0.20;
+    pointer.y = Math.cos(phase) * 0.09;
+    renderFrame(phase, 0.02);
   };
 
   resize();
   window.addEventListener("resize", resize);
 
   if (isWallpaperMode) {
-    renderFrame(0);
+    renderFrame(0, 0.02);
   } else {
     const start = performance.now();
+    let prevNow = start;
     const tick = (now) => {
-      const phase = ((now - start) * 0.00055) % (Math.PI * 2);
-      renderFrame(phase);
+      const dt = Math.min(0.05, Math.max(0.001, (now - prevNow) * 0.001));
+      prevNow = now;
+      const phase = ((now - start) * 0.0012) % (Math.PI * 2);
+      renderFrame(phase, dt);
       if (!reduceMotion) requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
@@ -349,14 +339,18 @@
 
   if (!isWallpaperMode && !reduceMotion) {
     document.querySelectorAll(".holo-card").forEach((card) => {
-      card.addEventListener("pointermove", (e) => {
-        const r = card.getBoundingClientRect();
-        const nx = (e.clientX - r.left) / r.width;
-        const ny = (e.clientY - r.top) / r.height;
-        const rx = ((0.5 - ny) * 6).toFixed(2);
-        const ry = ((nx - 0.5) * 6).toFixed(2);
-        card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
-      });
+      card.addEventListener(
+        "pointermove",
+        (e) => {
+          const r = card.getBoundingClientRect();
+          const nx = (e.clientX - r.left) / r.width;
+          const ny = (e.clientY - r.top) / r.height;
+          const rx = ((0.5 - ny) * 6).toFixed(2);
+          const ry = ((nx - 0.5) * 6).toFixed(2);
+          card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+        },
+        { passive: true }
+      );
       card.addEventListener("pointerleave", () => {
         card.style.transform = "";
       });
