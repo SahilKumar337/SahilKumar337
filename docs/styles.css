@@ -122,6 +122,7 @@ body[data-wallpaper='1'] .wallpaper-hud {
 .wp-dot {
   width: 6px;
   height: 6px;
+  flex: 0 0 auto;
   border-radius: 50%;
   background: var(--accent-cyan);
   box-shadow: 0 0 10px var(--accent-cyan);
@@ -440,9 +441,38 @@ body[data-wallpaper='1'] .wallpaper-hud {
 }
 
 @media (max-width: 820px) {
+  .top-nav {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    border-radius: 16px;
+    padding: 12px 14px;
+  }
+
+  .nav-links {
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    gap: 8px;
+  }
+
+  .nav-links::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-pill {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
   .hero-stage {
     grid-template-columns: 1fr;
     padding-top: 22px;
+  }
+
+  .hero-copy {
+    text-shadow: 0 2px 12px rgba(5, 8, 17, 0.92);
   }
 
   .cards-grid {

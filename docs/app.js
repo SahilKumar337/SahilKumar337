@@ -74,7 +74,8 @@
     void main() {
       vec2 aspect = vec2(u_res.x / max(1.0, u_res.y), 1.0);
       vec2 p = (v_uv - 0.5) * aspect;
-      float beamX = aspect.x * 0.21 + u_ptr.x * 0.08;
+      float targetX = mix(0.32, 0.21, smoothstep(0.65, 1.05, aspect.x));
+      float beamX = aspect.x * targetX + u_ptr.x * 0.08;
       float d = abs(p.x - beamX);
 
       float core = exp(-pow(d / 0.0042, 2.0));
@@ -293,7 +294,10 @@
     const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     ringCtx.clearRect(0, 0, w, h);
 
-    const cx = w * 0.71 + ptrX * 16 * dpr;
+    const aspect = w / Math.max(1, h);
+    const tNorm = Math.min(1, Math.max(0, (aspect - 0.65) / 0.40));
+    const targetX = 0.32 + (0.21 - 0.32) * (tNorm * tNorm * (3 - 2 * tNorm));
+    const cx = w * (0.5 + targetX) + ptrX * 16 * dpr;
     const cy = h * 0.5 + ptrY * 14 * dpr;
     const baseR = Math.min(w, h) * (isWallpaperMode ? 0.36 : 0.28);
 
@@ -364,7 +368,9 @@
     if (globeGl) {
       const aspect = globeCanvas.width / Math.max(1, globeCanvas.height);
       const proj = matPersp((38 * Math.PI) / 180, aspect, 0.1, 50);
-      const globeOffsetX = 0.21 * aspect * 2.0 * Math.tan((19 * Math.PI) / 180) * 5.8 + pointer.x * 0.22;
+      const tNorm = Math.min(1, Math.max(0, (aspect - 0.65) / 0.40));
+      const targetX = 0.32 + (0.21 - 0.32) * (tNorm * tNorm * (3 - 2 * tNorm));
+      const globeOffsetX = targetX * aspect * 2.0 * Math.tan((19 * Math.PI) / 180) * 5.8 + pointer.x * 0.22;
       const trans = matTrans(globeOffsetX, -pointer.y * 0.12, -5.8);
       const rot = matMul(
         matRotZ(0.24 + pointer.x * 0.14),
