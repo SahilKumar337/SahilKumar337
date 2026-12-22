@@ -1,21 +1,24 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="18" viewBox="0 0 840 18" fill="none">
   <defs>
-    <linearGradient id="rail-grad" x1="0" y1="0" x2="840" y2="0" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0" />
-      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.48" />
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
+    <linearGradient id="rail-irid" x1="0" y1="0" x2="840" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0" />
+      <stop offset="28%" stop-color="#22D3EE" stop-opacity="0.55" />
+      <stop offset="50%" stop-color="#A855F7" stop-opacity="0.72" />
+      <stop offset="72%" stop-color="#EC4899" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
     </linearGradient>
-    <linearGradient id="pulse-dot" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0" />
-      <stop offset="50%" stop-color="#E0F2FE" stop-opacity="1" />
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
+    <linearGradient id="photon" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0" />
+      <stop offset="40%" stop-color="#FFFFFF" stop-opacity="0.95" />
+      <stop offset="70%" stop-color="#F472B6" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
     </linearGradient>
   </defs>
-  <line x1="20" y1="9" x2="820" y2="9" stroke="url(#rail-grad)" stroke-width="1" />
-  <rect x="-120" y="8" width="120" height="2" rx="1" fill="url(#pulse-dot)">
-    <animate attributeName="x" values="-120;860" dur="3.4s" repeatCount="indefinite" />
+  <line x1="20" y1="9" x2="820" y2="9" stroke="url(#rail-irid)" stroke-width="1.2" />
+  <rect x="-140" y="7.5" width="140" height="3" rx="1.5" fill="url(#photon)">
+    <animate attributeName="x" values="-140;860" dur="3.1s" repeatCount="indefinite" />
   </rect>
-  <circle cx="420" cy="9" r="3" fill="#38BDF8">
-    <animate attributeName="opacity" values="0.35;1;0.35" dur="2.2s" repeatCount="indefinite" />
+  <circle cx="420" cy="9" r="3.2" fill="#EC4899">
+    <animate attributeName="fill" values="#22D3EE;#A855F7;#EC4899;#F59E0B;#22D3EE" dur="3.8s" repeatCount="indefinite" />
   </circle>
 </svg>

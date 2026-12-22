@@ -1,14 +1,21 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="840" height="222" viewBox="0 0 840 222" fill="none">
   <defs>
     <linearGradient id="mx-bg" x1="0" y1="0" x2="840" y2="222" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#060A13" />
-      <stop offset="50%" stop-color="#0A1221" />
-      <stop offset="100%" stop-color="#060911" />
+      <stop offset="0%" stop-color="#070914" />
+      <stop offset="50%" stop-color="#110E27" />
+      <stop offset="100%" stop-color="#070D19" />
+    </linearGradient>
+    <linearGradient id="mx-border" x1="0" y1="0" x2="840" y2="222" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0.45" />
+      <stop offset="40%" stop-color="#A855F7" stop-opacity="0.45" />
+      <stop offset="75%" stop-color="#EC4899" stop-opacity="0.40" />
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0.42" />
     </linearGradient>
     <linearGradient id="mx-sweep" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0" />
-      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.14" />
-      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
+      <stop offset="0%" stop-color="#22D3EE" stop-opacity="0" />
+      <stop offset="45%" stop-color="#A855F7" stop-opacity="0.16" />
+      <stop offset="75%" stop-color="#EC4899" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#F59E0B" stop-opacity="0" />
     </linearGradient>
     <clipPath id="mx-clip">
       <rect x="0.5" y="0.5" width="839" height="221" rx="14" />
@@ -18,91 +25,89 @@
   <g clip-path="url(#mx-clip)">
     <rect width="840" height="222" fill="url(#mx-bg)" />
 
-    <rect x="-220" y="0" width="220" height="222" fill="url(#mx-sweep)">
-      <animate attributeName="x" values="-220;900" dur="5.6s" repeatCount="indefinite" />
+    <rect x="-240" y="0" width="240" height="222" fill="url(#mx-sweep)">
+      <animate attributeName="x" values="-240;900" dur="4.8s" repeatCount="indefinite" />
     </rect>
 
-    <!-- Aligned Vertical Divider Rails (Start cleanly below header divider y=44) -->
-    <g stroke="#94C5FF" stroke-opacity="0.10" stroke-width="1">
+    <g stroke="#C4B5FD" stroke-opacity="0.11" stroke-width="1">
       <line x1="252" y1="44" x2="252" y2="222" />
       <line x1="726" y1="44" x2="726" y2="222" />
     </g>
 
-    <!-- Header Strip -->
-    <text x="26" y="29" fill="#38BDF8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1.6">
+    <text x="26" y="29" fill="#C084FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="11" font-weight="600" letter-spacing="1.6">
       SYSTEM ARCHITECTURE STACK
     </text>
-    <text x="814" y="29" text-anchor="end" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" letter-spacing="1.2">
+    <text x="814" y="29" text-anchor="end" fill="#94A3B8" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" letter-spacing="1.2">
       4 PRODUCTION DOMAINS
     </text>
-    <line x1="26" y1="44" x2="814" y2="44" stroke="#94C5FF" stroke-opacity="0.16" />
+    <line x1="26" y1="44" x2="814" y2="44" stroke="#C4B5FD" stroke-opacity="0.16" />
 
-    <!-- Row 1 -->
-    <circle cx="30" cy="69" r="3" fill="#38BDF8">
+    <!-- Row 1: Cyan -->
+    <circle cx="30" cy="69" r="3.4" fill="#22D3EE">
       <animate attributeName="opacity" values="0.35;1;0.35" dur="2.0s" repeatCount="indefinite" />
     </circle>
-    <text x="44" y="73" fill="#E2EEFC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600">
+    <text x="44" y="73" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600">
       01 // GRAPHICS &amp; SYSTEMS
     </text>
-    <text x="268" y="73" fill="#A5B7CF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">
+    <text x="268" y="73" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">
       Rust · WebAssembly · WebGL2 · GLSL ES 3.00 · HTTP Range Server
     </text>
-    <rect x="742" y="58" width="72" height="22" rx="11" fill="#0F1D36" stroke="#38BDF8" stroke-opacity="0.38" />
-    <text x="778" y="72.5" text-anchor="middle" fill="#7DD3FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="0.8">
+    <rect x="742" y="58" width="72" height="22" rx="11" fill="#082436" stroke="#22D3EE" stroke-opacity="0.65" />
+    <text x="778" y="72.5" text-anchor="middle" fill="#67E8F9" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="0.8">
       WEBGL2
     </text>
 
-    <line x1="26" y1="90" x2="814" y2="90" stroke="#94C5FF" stroke-opacity="0.08" />
+    <line x1="26" y1="90" x2="814" y2="90" stroke="#C4B5FD" stroke-opacity="0.09" />
 
-    <!-- Row 2 -->
-    <circle cx="30" cy="112" r="3" fill="#60A5FA">
-      <animate attributeName="opacity" values="1;0.35;1" dur="2.4s" repeatCount="indefinite" />
+    <!-- Row 2: Violet -->
+    <circle cx="30" cy="112" r="3.4" fill="#A855F7">
+      <animate attributeName="opacity" values="1;0.35;1" dur="2.3s" repeatCount="indefinite" />
     </circle>
-    <text x="44" y="116" fill="#E2EEFC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600">
+    <text x="44" y="116" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600">
       02 // MOBILE &amp; C++ ENGINE
     </text>
-    <text x="268" y="116" fill="#A5B7CF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">
+    <text x="268" y="116" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">
       React Native (Fabric &amp; Hermes) · Kotlin · C++ JSI · Media3
     </text>
-    <rect x="742" y="101" width="72" height="22" rx="11" fill="#0F1D36" stroke="#38BDF8" stroke-opacity="0.38" />
-    <text x="778" y="115.5" text-anchor="middle" fill="#7DD3FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="0.8">
+    <rect x="742" y="101" width="72" height="22" rx="11" fill="#21123B" stroke="#A855F7" stroke-opacity="0.65" />
+    <text x="778" y="115.5" text-anchor="middle" fill="#D8B4FE" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="0.8">
       120HZ
     </text>
 
-    <line x1="26" y1="133" x2="814" y2="133" stroke="#94C5FF" stroke-opacity="0.08" />
+    <line x1="26" y1="133" x2="814" y2="133" stroke="#C4B5FD" stroke-opacity="0.09" />
 
-    <!-- Row 3 -->
-    <circle cx="30" cy="155" r="3" fill="#38BDF8">
+    <!-- Row 3: Emerald -->
+    <circle cx="30" cy="155" r="3.4" fill="#10B981">
       <animate attributeName="opacity" values="0.4;1;0.4" dur="1.9s" repeatCount="indefinite" />
     </circle>
-    <text x="44" y="159" fill="#E2EEFC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600">
+    <text x="44" y="159" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600">
       03 // EMBODIED HARDWARE
     </text>
-    <text x="268" y="159" fill="#A5B7CF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">
+    <text x="268" y="159" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">
       Raspberry Pi 5 · Gemini Live WebSockets · Faster-Whisper · ESP32
     </text>
-    <rect x="742" y="144" width="72" height="22" rx="11" fill="#0F1D36" stroke="#38BDF8" stroke-opacity="0.38" />
-    <text x="778" y="158.5" text-anchor="middle" fill="#7DD3FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="0.8">
-      EDGE
+    <rect x="742" y="144" width="72" height="22" rx="11" fill="#072921" stroke="#10B981" stroke-opacity="0.65" />
+    <text x="778" y="158.5" text-anchor="middle" fill="#6EE7B7" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="0.8">
+      PI 5
     </text>
 
-    <line x1="26" y1="176" x2="814" y2="176" stroke="#94C5FF" stroke-opacity="0.08" />
+    <line x1="26" y1="176" x2="814" y2="176" stroke="#C4B5FD" stroke-opacity="0.09" />
 
-    <!-- Row 4 -->
-    <circle cx="30" cy="198" r="3" fill="#7DD3FC">
-      <animate attributeName="opacity" values="1;0.35;1" dur="2.7s" repeatCount="indefinite" />
+    <!-- Row 4: Magenta / Coral -->
+    <circle cx="30" cy="198" r="3.4" fill="#F472B6">
+      <animate attributeName="opacity" values="1;0.35;1" dur="2.6s" repeatCount="indefinite" />
     </circle>
-    <text x="44" y="202" fill="#E2EEFC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600">
+    <text x="44" y="202" fill="#F8FAFC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12" font-weight="600">
       04 // VISION, GIS &amp; CLOUD
     </text>
-    <text x="268" y="202" fill="#A5B7CF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">
+    <text x="268" y="202" fill="#CBD5E1" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">
       YOLO26m ONNX · Grad-CAM · FastAPI · React 19 · Leaflet · Cloudflare
     </text>
-    <rect x="742" y="187" width="72" height="22" rx="11" fill="#0F1D36" stroke="#38BDF8" stroke-opacity="0.38" />
-    <text x="778" y="201.5" text-anchor="middle" fill="#7DD3FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="0.8">
+    <rect x="742" y="187" width="72" height="22" rx="11" fill="#32112B" stroke="#EC4899" stroke-opacity="0.65" />
+    <text x="778" y="201.5" text-anchor="middle" fill="#F9A8D4" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" font-weight="600" letter-spacing="0.8">
       ONNX
     </text>
   </g>
 
-  <rect x="0.5" y="0.5" width="839" height="221" rx="14" stroke="#38BDF8" stroke-opacity="0.28" />
+  <rect x="0.5" y="0.5" width="839" height="221" rx="14" stroke="url(#mx-border)" />
 </svg>

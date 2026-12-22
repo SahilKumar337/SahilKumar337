@@ -3,28 +3,27 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sahil Kumar — Interactive 3D Command Portal</title>
-    <meta name="description" content="Cursor-reactive WebGL2 Sci-Fi command portal showcasing Rust WebAssembly graphics, native 120Hz Android systems, and embodied AI robotics." />
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23050811'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%2338bdf8' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2338bdf8'/%3E%3C/svg%3E" />
+    <title>Sahil Kumar — Iridescent 3D Command Portal</title>
+    <meta name="description" content="Cursor-reactive iridescent liquid-plasma WebGL2 portal showcasing Rust WebAssembly graphics, native 120Hz Android systems, and embodied AI robotics." />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2305060f'/%3E%3Ccircle cx='16' cy='16' r='8' fill='none' stroke='%23a855f7' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2322d3ee'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <div class="scifi-backdrop" aria-hidden="true">
       <canvas id="laser-canvas"></canvas>
-      <canvas id="globe-canvas"></canvas>
       <canvas id="hud-ring-canvas"></canvas>
     </div>
     <div class="grid-overlay" aria-hidden="true"></div>
 
-    <!-- Dedicated Overlay Used Only in Headless Wallpaper Loop Capture (?wallpaper=1) -->
+    <!-- Dedicated Overlay Used in Headless Wallpaper Capture (?wallpaper=1) -->
     <div class="wallpaper-hud" aria-hidden="true">
       <div class="wp-row">
-        <span class="wp-badge"><span class="wp-dot"></span>SYS // ORBITAL CORE ONLINE</span>
-        <span class="wp-badge">SAHILKUMAR337 // 3D WEBGL2</span>
+        <span class="wp-badge"><span class="wp-dot"></span>SYS // LIQUID PLASMA CORE</span>
+        <span class="wp-badge">SAHILKUMAR337 // WEBGL2 SHADERS</span>
       </div>
 
       <div class="wp-center-plate">
-        <span class="wp-meta">@SAHILKUMAR337 // TELEMETRY CONSOLE</span>
+        <span class="wp-meta">@SAHILKUMAR337 // INTERACTIVE TELEMETRY</span>
         <h1 class="wp-title">Sahil Kumar</h1>
         <p class="wp-sub">
           Full-stack Rust &amp; WebGL2 shaders, 120Hz native Android engines, and autonomous Raspberry Pi robotics.
@@ -33,7 +32,7 @@
 
       <div class="wp-row">
         <span class="wp-badge">01 ANIPLAY 72★ · 02 GALERIE NORD 3D · 03 WALL-E AI</span>
-        <span class="wp-badge">60FPS SHADER LOOP</span>
+        <span class="wp-badge">METABALL FLUX LOOP</span>
       </div>
     </div>
 
@@ -42,7 +41,7 @@
       <nav class="top-nav" aria-label="Primary links">
         <a class="brand-mark" href="https://github.com/SahilKumar337">
           <span class="wp-dot" aria-hidden="true"></span>
-          <span>SAHILKUMAR337 // 3D HUD</span>
+          <span>SAHILKUMAR337 // PLASMA 3D</span>
         </a>
         <div class="nav-links">
           <a class="nav-pill" href="https://github.com/SahilKumar337">GitHub Profile</a>
@@ -55,12 +54,12 @@
       <section class="hero-stage">
         <div class="hero-left">
           <div>
-            <span class="hero-kicker"><span class="wp-dot" aria-hidden="true"></span>INTERACTIVE WEBGL2 COMMAND DECK</span>
+            <span class="hero-kicker"><span class="wp-dot" aria-hidden="true"></span>IRIDESCENT LIQUID METABALL DECK</span>
           </div>
           <h1 class="hero-title">Sahil Kumar</h1>
           <p class="hero-typing"><span id="typing-text"></span><span class="typing-cursor" aria-hidden="true"></span></p>
           <p class="hero-copy">
-            Move your cursor across the viewport to bend the cobalt laser parallax, tilt the 3D orbital particle field, and illuminate any system card below.
+            Move your cursor to pull the morphing liquid-chrome satellite into the core, bend thin-film iridescence, and trigger spectrum highlights across the system cards.
           </p>
 
           <div class="telemetry-strip" aria-label="System telemetry">
@@ -77,8 +76,8 @@
               <span class="telemetry-v">Pi 5 · Gemini Live · ESP32</span>
             </div>
             <div class="telemetry-cell">
-              <span class="telemetry-k">CURSOR TRACKING</span>
-              <span id="hud-coords" class="telemetry-v">VECTOR 0.0° / 0.0°</span>
+              <span class="telemetry-k">CURSOR ATTRACTOR</span>
+              <span id="hud-coords" class="telemetry-v">FLUX 0.0° / 0.0°</span>
             </div>
           </div>
         </div>
@@ -86,9 +85,9 @@
         <div aria-hidden="true"></div>
       </section>
 
-      <h2 class="section-label">Selected Systems — Hover to Target</h2>
+      <h2 class="section-label">Selected Systems — Hover to Illuminate</h2>
       <div class="cards-grid">
-        <a class="holo-card" href="https://github.com/SahilKumar337/AniPlay">
+        <a class="holo-card" data-accent="cyan" href="https://github.com/SahilKumar337/AniPlay">
           <div class="holo-card__top">
             <h3 class="holo-card__title">AniPlay v5.1</h3>
             <span class="holo-card__tag">72★ · ANDROID</span>
@@ -97,7 +96,7 @@
           <p class="holo-card__desc">120Hz native streaming client with PiP, live subtitle sync, offline MP4 exports, and Supabase sync.</p>
         </a>
 
-        <a class="holo-card" href="https://github.com/SahilKumar337/galerie-nord-3d">
+        <a class="holo-card" data-accent="violet" href="https://github.com/SahilKumar337/galerie-nord-3d">
           <div class="holo-card__top">
             <h3 class="holo-card__title">Galerie Nord 3D</h3>
             <span class="holo-card__tag">RUST · WEBGL2</span>
@@ -106,7 +105,7 @@
           <p class="holo-card__desc">Optical liquid glass 3D cascade, curved mobile helix, floor shadow caustics, and adaptive 4K/9:16 cinema.</p>
         </a>
 
-        <a class="holo-card" href="https://github.com/SahilKumar337/WALLE-AI-Robot">
+        <a class="holo-card" data-accent="emerald" href="https://github.com/SahilKumar337/WALLE-AI-Robot">
           <div class="holo-card__top">
             <h3 class="holo-card__title">WALL-E AI Robot</h3>
             <span class="holo-card__tag">ROBOTICS · PI 5</span>
@@ -115,7 +114,7 @@
           <p class="holo-card__desc">Embodied hardware companion with offline wake detection, bidirectional PCM audio, and dual OLED expressive eyes.</p>
         </a>
 
-        <a class="holo-card" href="https://github.com/SahilKumar337/UIUX-SafeRoute">
+        <a class="holo-card" data-accent="amber" href="https://github.com/SahilKumar337/UIUX-SafeRoute">
           <div class="holo-card__top">
             <h3 class="holo-card__title">SafeRoute &amp; AgriGuard</h3>
             <span class="holo-card__tag">GIS · EDGE AI</span>
