@@ -7,17 +7,13 @@
 </p>
 
 <p align="center">
-  <a href="https://sahil-kumar.vercel.app/"><code>PORTFOLIO ↗</code></a>
-  &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="https://linkedin.com/in/sahilkumar337"><code>LINKEDIN ↗</code></a>
-  &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="mailto:sahil.kr422@gmail.com"><code>EMAIL ↗</code></a>
-  &nbsp;&nbsp;·&nbsp;&nbsp;
-  <a href="https://github.com/SahilKumar337/galerie-nord-3d"><code>GALERIE NORD 3D ↗</code></a>
-</p>
-
-<p align="center">
-  <sub><i>Note: GitHub strips custom scripts and pointer-hover shaders inside profile READMEs — explore <a href="docs/index.html"><code>docs/index.html</code></a> (enable GitHub Pages on <code>main /docs</code> to serve live at <code>sahilkumar337.github.io/SahilKumar337/</code>) for full 60fps cursor-reactive WebGL2 laser parallax and holo-card tilt.</i></sub>
+  <a href="https://sahil-kumar.vercel.app/"><strong>PORTFOLIO</strong></a>
+  &nbsp;&nbsp;/&nbsp;&nbsp;
+  <a href="docs/index.html"><strong>INTERACTIVE 3D HUD SOURCE</strong></a>
+  &nbsp;&nbsp;/&nbsp;&nbsp;
+  <a href="https://linkedin.com/in/sahilkumar337"><strong>LINKEDIN</strong></a>
+  &nbsp;&nbsp;/&nbsp;&nbsp;
+  <a href="mailto:sahil.kr422@gmail.com"><strong>EMAIL</strong></a>
 </p>
 
 <p align="center">
