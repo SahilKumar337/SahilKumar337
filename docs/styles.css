@@ -429,19 +429,16 @@ body[data-wallpaper='1'] .wallpaper-hud {
 
   .nav-links {
     width: 100%;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    gap: 8px;
-  }
-
-  .nav-links::-webkit-scrollbar {
-    display: none;
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 6px;
   }
 
   .nav-pill {
     flex: 0 0 auto;
     white-space: nowrap;
+    padding: 6px 10px;
+    font-size: 11px;
   }
 
   .hero-stage {
@@ -450,7 +447,8 @@ body[data-wallpaper='1'] .wallpaper-hud {
   }
 
   .hero-copy {
-    text-shadow: 0 2px 14px rgba(5, 6, 15, 0.92);
+    color: #e2e8f0;
+    text-shadow: 0 2px 16px rgba(5, 6, 15, 0.96), 0 0 28px rgba(5, 6, 15, 0.9);
   }
 
   .cards-grid {

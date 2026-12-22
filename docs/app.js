@@ -135,9 +135,10 @@
       vec2 aspect = vec2(u_res.x / max(1.0, u_res.y), 1.0);
       vec2 uv = (v_uv - 0.5) * aspect;
 
-      // Center orb cleanly on right field in desktop/wallpaper, balanced lower-right on mobile
-      float targetX = mix(0.14, 0.235, smoothstep(0.65, 1.05, aspect.x));
-      float targetY = mix(-0.04, 0.08, smoothstep(0.65, 1.05, aspect.x));
+      // Center orb cleanly on right field in desktop/wallpaper, lower-center below text on mobile
+      float deskMix = smoothstep(0.65, 1.05, aspect.x);
+      float targetX = mix(0.0, 0.235, deskMix);
+      float targetY = mix(-0.18, 0.08, deskMix);
       if (u_wallpaper > 0.5) {
         targetX = 0.24;
         targetY = 0.0;
@@ -161,8 +162,8 @@
       colBg += vec3(0.18, 0.82, 1.0) * ptrGlow;
 
       // 2. Raymarched 3D Liquid-Chrome Morphing Orb (with fast sphere bounding skip)
-      float camDist = u_wallpaper > 0.5 ? 4.35 : 4.75;
-      float fovZoom = u_wallpaper > 0.5 ? 1.18 : 1.26;
+      float camDist = u_wallpaper > 0.5 ? 4.35 : mix(5.85, 4.75, deskMix);
+      float fovZoom = u_wallpaper > 0.5 ? 1.18 : mix(1.36, 1.26, deskMix);
       vec3 ro = vec3(0.0, 0.0, camDist);
       vec3 rd = normalize(vec3(orbUv * fovZoom, -1.65));
 
@@ -273,8 +274,8 @@
     const aspect = w / Math.max(1, h);
     const k = Math.min(1, Math.max(0, (aspect - 0.65) / 0.40));
     const sk = k * k * (3 - 2 * k);
-    let targetX = 0.14 + (0.235 - 0.14) * sk;
-    let targetY = -0.04 + (0.08 - (-0.04)) * sk;
+    let targetX = 0.0 + (0.235 - 0.0) * sk;
+    let targetY = -0.18 + (0.08 - (-0.18)) * sk;
     if (isWallpaperMode) {
       targetX = 0.24;
       targetY = 0.0;
@@ -282,7 +283,8 @@
 
     const cx = w * (0.5 + targetX) + ptrX * 12 * dpr;
     const cy = h * (0.5 - targetY) + ptrY * 10 * dpr;
-    const r = Math.min(w, h) * (isWallpaperMode ? 0.34 : 0.24);
+    const baseRadiusFactor = isWallpaperMode ? 0.34 : 0.28 * (1 - sk) + 0.24 * sk;
+    const r = Math.min(w, h) * baseRadiusFactor;
 
     hudCtx.save();
     hudCtx.translate(cx, cy);
