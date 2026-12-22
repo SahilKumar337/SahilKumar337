@@ -3,13 +3,15 @@
 </p>
 
 <p align="center">
-  <img src="assets/scifi-cosmos.gif" width="100%" alt="Real-time WebGL2 cobalt laser and 3D orbital particle core live wallpaper" />
+  <a href="https://sahilkumar337.github.io/SahilKumar337/">
+    <img src="assets/scifi-cosmos.gif" width="100%" alt="Real-time WebGL2 cobalt laser and 3D orbital particle core live wallpaper — click to launch interactive cursor-reactive 3D portal" />
+  </a>
 </p>
 
 <p align="center">
-  <a href="https://sahil-kumar.vercel.app/"><strong>PORTFOLIO</strong></a>
+  <a href="https://sahilkumar337.github.io/SahilKumar337/"><strong>LAUNCH INTERACTIVE 3D PORTAL ↗</strong></a>
   &nbsp;&nbsp;/&nbsp;&nbsp;
-  <a href="docs/index.html"><strong>INTERACTIVE 3D HUD SOURCE</strong></a>
+  <a href="https://sahil-kumar.vercel.app/"><strong>PORTFOLIO</strong></a>
   &nbsp;&nbsp;/&nbsp;&nbsp;
   <a href="https://linkedin.com/in/sahilkumar337"><strong>LINKEDIN</strong></a>
   &nbsp;&nbsp;/&nbsp;&nbsp;
