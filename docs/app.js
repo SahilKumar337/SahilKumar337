@@ -130,9 +130,9 @@
       float deskMix = smoothstep(0.75, 1.08, aspect.x);
       float lookShift = clamp(u_progress, 0.0, 1.0);
 
-      // Desktop places the bust cleanly on the right; mobile frames it in lower studio well; wallpaper keeps hair clear of top badge
+      // Desktop places the bust cleanly on the right; mobile frames it below hero buttons cleanly; wallpaper keeps hair clear of top badge
       float targetX = mix(0.0, 0.23, deskMix);
-      float targetY = mix(-0.145, -0.02, deskMix) + lookShift * mix(0.015, 0.022, deskMix);
+      float targetY = mix(-0.195, -0.02, deskMix) + lookShift * mix(0.015, 0.022, deskMix);
       if (u_wallpaper > 0.5) {
         targetX = 0.22;
         targetY = -0.065 + lookShift * 0.016;
