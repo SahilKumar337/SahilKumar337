@@ -76,7 +76,7 @@
   </a>
   &nbsp;
   <a href="https://github.com/SahilKumar337/AniPlay">
-    <img src="https://raw.githubusercontent.com/SahilKumar337/AniPlay/main/assets/screenshots/home_v5.jpg" width="16.5%" alt="AniPlay v5 native 120Hz Android home screen" />
+    <img src="https://raw.githubusercontent.com/SahilKumar337/AniPlay/main/assets/screenshots/home_v5.jpg" width="16%" alt="AniPlay v5 native 120Hz Android home screen" />
   </a>
 </p>
 
