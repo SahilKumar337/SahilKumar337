@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="74" viewBox="0 0 840 74" fill="none">
+  <defs>
+    <linearGradient id="hdr-bg" x1="0" y1="0" x2="840" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#070B14" />
+      <stop offset="50%" stop-color="#0B1324" />
+      <stop offset="100%" stop-color="#060A12" />
+    </linearGradient>
+    <linearGradient id="sweep-beam" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0" />
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
+    </linearGradient>
+    <clipPath id="panel-clip">
+      <rect x="0.5" y="0.5" width="839" height="73" rx="12" />
+    </clipPath>
+    <clipPath id="type-clip-1">
+      <rect x="26" y="34" width="0" height="24">
+        <animate attributeName="width"
+          values="0;540;540;0;0;0"
+          keyTimes="0;0.14;0.29;0.33;0.66;1"
+          dur="12s"
+          repeatCount="indefinite" />
+      </rect>
+    </clipPath>
+    <clipPath id="type-clip-2">
+      <rect x="26" y="34" width="0" height="24">
+        <animate attributeName="width"
+          values="0;0;0;540;540;0;0"
+          keyTimes="0;0.33;0.34;0.48;0.62;0.66;1"
+          dur="12s"
+          repeatCount="indefinite" />
+      </rect>
+    </clipPath>
+    <clipPath id="type-clip-3">
+      <rect x="26" y="34" width="0" height="24">
+        <animate attributeName="width"
+          values="0;0;0;540;540;0"
+          keyTimes="0;0.66;0.67;0.82;0.95;1"
+          dur="12s"
+          repeatCount="indefinite" />
+      </rect>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#panel-clip)">
+    <rect width="840" height="74" fill="url(#hdr-bg)" />
+    <rect x="-180" y="0" width="180" height="74" fill="url(#sweep-beam)">
+      <animate attributeName="x" values="-180;920" dur="4.2s" repeatCount="indefinite" />
+    </rect>
+
+    <!-- HUD Top Telemetry Strip -->
+    <circle cx="24" cy="20" r="3.2" fill="#38BDF8">
+      <animate attributeName="opacity" values="1;0.3;1" dur="1.6s" repeatCount="indefinite" />
+    </circle>
+    <text x="36" y="24" fill="#7DD3FC" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10.5" letter-spacing="1.4">
+      SYS://SAHILKUMAR337  ·  SYSTEMS &amp; AI CHANNEL
+    </text>
+    <text x="804" y="24" text-anchor="end" fill="#64748B" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="10" letter-spacing="1.2">
+      RUST · C++ JSI · GEMINI LIVE
+    </text>
+
+    <!-- Rotating Animated Subsystems -->
+    <text x="26" y="52" fill="#F0F6FC" clip-path="url(#type-clip-1)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14.5" font-weight="600">
+      &gt; Rust WASM + WebGL2 Liquid Glass Graphics Architect
+    </text>
+    <text x="26" y="52" fill="#F0F6FC" clip-path="url(#type-clip-2)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14.5" font-weight="600">
+      &gt; Creator of AniPlay — Native 120Hz C++ JSI Android Engine
+    </text>
+    <text x="26" y="52" fill="#F0F6FC" clip-path="url(#type-clip-3)" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14.5" font-weight="600">
+      &gt; Embodied AI Robotics — Raspberry Pi 5 + Gemini Live
+    </text>
+
+    <!-- Corner Framing Reticles -->
+    <path d="M12 10 H24 M12 10 V22" stroke="#38BDF8" stroke-opacity="0.7" stroke-width="1.4" />
+    <path d="M828 10 H816 M828 10 V22" stroke="#38BDF8" stroke-opacity="0.7" stroke-width="1.4" />
+    <path d="M12 64 H24 M12 64 V52" stroke="#38BDF8" stroke-opacity="0.7" stroke-width="1.4" />
+    <path d="M828 64 H816 M828 64 V52" stroke="#38BDF8" stroke-opacity="0.7" stroke-width="1.4" />
+  </g>
+
+  <rect x="0.5" y="0.5" width="839" height="73" rx="12" stroke="#38BDF8" stroke-opacity="0.28" />
+</svg>
