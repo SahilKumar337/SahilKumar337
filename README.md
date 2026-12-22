@@ -9,6 +9,8 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/SahilKumar337"><img src="assets/profile-avatar-circle.png" width="46" height="46" align="absmiddle" alt="Sahil Kumar" /></a>
+  &nbsp;&nbsp;
   <a href="https://sahilkumar337.github.io/SahilKumar337/"><strong>LAUNCH INTERACTIVE 3D PORTAL ↗</strong></a>
   &nbsp;&nbsp;/&nbsp;&nbsp;
   <a href="https://sahil-kumar.vercel.app/"><strong>PORTFOLIO</strong></a>

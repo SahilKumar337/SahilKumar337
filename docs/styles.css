@@ -252,6 +252,31 @@ body[data-wallpaper='1'] .wallpaper-hud {
   gap: 16px;
 }
 
+.nav-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(239, 68, 68, 0.72);
+  flex-shrink: 0;
+}
+
+.hero-identity {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.hero-avatar {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(239, 68, 68, 0.78);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.72);
+  flex-shrink: 0;
+}
+
 .hero-title {
   margin: 0;
   font-size: clamp(2.6rem, 5.2vw, 4.3rem);
@@ -488,6 +513,19 @@ body[data-wallpaper='1'] .wallpaper-hud {
     min-height: auto;
     gap: 18px;
     padding: 20px 0 16px;
+  }
+
+  .hero-identity {
+    gap: 14px;
+  }
+
+  .hero-avatar {
+    width: 52px;
+    height: 52px;
+  }
+
+  .hero-title {
+    font-size: clamp(2.15rem, 9vw, 2.8rem);
   }
 
   .hero-visual-well {
