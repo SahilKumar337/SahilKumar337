@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="https://sahilkumar337.github.io/SahilKumar337/">
-    <img src="assets/scifi-cosmos.gif" width="100%" alt="Real-time WebGL2 iridescent liquid-chrome morphing metaball shader live wallpaper — click to launch interactive cursor-reactive 3D portal" />
+    <img src="assets/scifi-cosmos.gif" width="100%" alt="Obsidian noir 3D figure in crimson and black studio lighting removing glasses and looking up — click to launch scroll-interactive portal" />
   </a>
 </p>
 
@@ -27,7 +27,7 @@
 <table>
   <tr>
     <td width="50%" valign="top">
-      <strong><a href="https://github.com/SahilKumar337/AniPlay"><code>01 // ANIPLAY v5.1</code></a></strong> &nbsp;<sub>Native Android · 72★</sub><br />
+      <strong><a href="https://github.com/SahilKumar337/AniPlay"><code>ANIPLAY v5.1</code></a></strong> &nbsp;<sub>Native Android · 72★</sub><br />
       <sub>React Native 0.88 (Fabric &amp; Hermes), Kotlin, C++ JSI, Media3 ExoPlayer</sub>
       <p>
         Ad-free 120Hz Android anime client featuring Picture-in-Picture, live subtitle synchronization, TS/ADTS-to-MP4 offline exports, Cloudflare Workers QoE routing, and Supabase sync.
@@ -35,7 +35,7 @@
       <a href="https://sahilkumar337.github.io/AniPlay/">Download Portal ↗</a> · <a href="https://github.com/SahilKumar337/AniPlay/releases/tag/v5.1.0">Release v5.1.0</a>
     </td>
     <td width="50%" valign="top">
-      <strong><a href="https://github.com/SahilKumar337/galerie-nord-3d"><code>02 // GALERIE NORD 3D</code></a></strong> &nbsp;<sub>WebGL2 Graphics · Full-Stack Rust</sub><br />
+      <strong><a href="https://github.com/SahilKumar337/galerie-nord-3d"><code>GALERIE NORD 3D</code></a></strong> &nbsp;<sub>WebGL2 Graphics · Full-Stack Rust</sub><br />
       <sub>Rust WebAssembly, GLSL ES 3.00, @zerowing/liquid-glass, HTTP/1.1 Server</sub>
       <p>
         Multi-pass optical Liquid Glass 3D gallery with a desktop spatial cascade, curved cylindrical mobile helix, floor shadow caustics, and RFC 9110 byte-range 4K / 9:16 video streaming.
@@ -45,7 +45,7 @@
   </tr>
   <tr>
     <td width="50%" valign="top">
-      <strong><a href="https://github.com/SahilKumar337/WALLE-AI-Robot"><code>03 // WALL-E ROBOT</code></a></strong> &nbsp;<sub>Embodied Robotics · Edge Audio</sub><br />
+      <strong><a href="https://github.com/SahilKumar337/WALLE-AI-Robot"><code>WALL-E ROBOT</code></a></strong> &nbsp;<sub>Embodied Robotics · Edge Audio</sub><br />
       <sub>Raspberry Pi 5, Google Gemini Live API, Faster-Whisper, ESP32 &amp; Arduino</sub>
       <p>
         Physical AI companion orchestrating offline wake-word detection, voice biometrics, bidirectional WebSocket PCM audio with custom AEC, dual SSD1306 OLED eyes, and motor control.
@@ -53,7 +53,7 @@
       <a href="https://github.com/SahilKumar337/WALLE-AI-Robot">System Architecture ↗</a>
     </td>
     <td width="50%" valign="top">
-      <strong><a href="https://github.com/SahilKumar337/UIUX-SafeRoute"><code>04 // SAFEROUTE &amp; AGRIGUARD</code></a></strong> &nbsp;<sub>GIS &amp; Edge Vision</sub><br />
+      <strong><a href="https://github.com/SahilKumar337/UIUX-SafeRoute"><code>SAFEROUTE &amp; AGRIGUARD</code></a></strong> &nbsp;<sub>GIS &amp; Edge Vision</sub><br />
       <sub>React 19, Leaflet + OSRM, Custom Figma Plugin · YOLO26m ONNX, Grad-CAM</sub>
       <p>
         Night pedestrian safety routing weighting street lighting, footfall, CCTV &amp; SOS dispatch, alongside field-domain 44-class crop lesion vision with sub-50ms edge ONNX inference.

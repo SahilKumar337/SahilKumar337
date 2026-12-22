@@ -1,4 +1,4 @@
-// Trending 2025/2026 Iridescent Liquid-Chrome Morphing Metaball + Aurora Fluid Shader
+// Scroll-Scrubbed Obsidian Noir Boy Portrait + Dynamic Black & Crimson Studio Lighting Rig
 (() => {
   const params = new URLSearchParams(window.location.search);
   const isWallpaperMode = params.get("wallpaper") === "1";
@@ -6,26 +6,65 @@
     document.body.setAttribute("data-wallpaper", "1");
   }
 
-  const plasmaCanvas = document.getElementById("laser-canvas");
-  const hudCanvas = document.getElementById("hud-ring-canvas");
-  const coordsEl = document.getElementById("hud-coords");
+  const canvas = document.getElementById("studio-canvas");
+  const statusEl = document.getElementById("hud-coords");
+  const fillEl = document.getElementById("scroll-progress-fill");
   const typingEl = document.getElementById("typing-text");
 
-  const reduceMotion = !isWallpaperMode && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const reduceMotion =
+    !isWallpaperMode &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const pointer = { x: 0, y: 0, tx: 0, ty: 0 };
+  const scrollState = { raw: 0, current: 0 };
+
+  function computeScrollProgress() {
+    if (isWallpaperMode) return scrollState.raw;
+    const maxScroll = Math.max(360, document.documentElement.scrollHeight - window.innerHeight);
+    const scrubWindow = Math.min(maxScroll, 580);
+    return Math.max(0, Math.min(1, window.scrollY / scrubWindow));
+  }
+
   window.addEventListener("pointermove", (e) => {
     if (isWallpaperMode) return;
-    pointer.tx = ((e.clientX / Math.max(1, window.innerWidth)) - 0.5) * 2.0;
-    pointer.ty = ((e.clientY / Math.max(1, window.innerHeight)) - 0.5) * 2.0;
-    if (coordsEl) {
-      const px = (pointer.tx * 180).toFixed(1);
-      const py = (-pointer.ty * 90).toFixed(1);
-      coordsEl.textContent = `FLUX ${px}° / ${py}°`;
-    }
+    pointer.tx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2.0;
+    pointer.ty = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2.0;
   });
 
-  const gl = plasmaCanvas.getContext("webgl", { alpha: false, antialias: false, preserveDrawingBuffer: isWallpaperMode });
+  window.addEventListener(
+    "scroll",
+    () => {
+      scrollState.raw = computeScrollProgress();
+      if (reduceMotion) {
+        scrollState.current = scrollState.raw;
+        updatePoseUI(scrollState.current);
+      }
+    },
+    { passive: true }
+  );
+
+  function updatePoseUI(p) {
+    if (fillEl) {
+      fillEl.style.width = `${(p * 100).toFixed(1)}%`;
+    }
+    if (statusEl) {
+      if (p < 0.16) {
+        statusEl.textContent = "RESTING · GLASSES ON · SCROLL TO LOOK UP";
+      } else if (p < 0.52) {
+        statusEl.textContent = "UNMASKING · LOWERING GLASSES";
+      } else if (p < 0.85) {
+        statusEl.textContent = "LOOKING UP · EYES REVEALED";
+      } else {
+        statusEl.textContent = "UNMASKED · FULL UPWARD GAZE";
+      }
+    }
+  }
+
+  const gl = canvas.getContext("webgl", {
+    alpha: false,
+    antialias: false,
+    preserveDrawingBuffer: isWallpaperMode,
+  });
 
   const vertSrc = `
     attribute vec2 a_pos;
@@ -41,196 +80,140 @@
     uniform vec2 u_res;
     uniform float u_phase;
     uniform vec2 u_ptr;
+    uniform float u_progress;
     uniform float u_wallpaper;
+    uniform float u_hasAtlas;
+    uniform sampler2D u_atlas;
     varying vec2 v_uv;
 
-    // Cosine thin-film iridescence palette (Cyan -> Violet -> Magenta -> Solar Gold -> Emerald)
-    vec3 iridescence(float t) {
-      vec3 a = vec3(0.52, 0.52, 0.58);
-      vec3 b = vec3(0.48, 0.44, 0.48);
-      vec3 c = vec3(1.00, 1.00, 1.00);
-      vec3 d = vec3(0.05, 0.34, 0.67);
-      return clamp(a + b * cos(6.28318 * (c * t + d)), 0.0, 1.0);
-    }
-
     float hash(vec2 p) {
-      p = fract(p * vec2(123.34, 456.21));
-      p += dot(p, p + 45.32);
+      p = fract(p * vec2(127.1, 311.7));
+      p += dot(p, p + 34.23);
       return fract(p.x * p.y);
     }
 
-    float noise2(vec2 p) {
+    float noise(vec2 p) {
       vec2 i = floor(p);
       vec2 f = fract(p);
-      vec2 u = f * f * (3.0 - 2.0 * f);
-      return mix(
-        mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
-        mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x),
-        u.y
+      f = f * f * (3.0 - 2.0 * f);
+      float a = hash(i);
+      float b = hash(i + vec2(1.0, 0.0));
+      float c = hash(i + vec2(0.0, 1.0));
+      float d = hash(i + vec2(1.0, 1.0));
+      return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+    }
+
+    vec3 sampleAtlasFrame(float idx, vec2 localUv) {
+      float col = mod(idx, 4.0);
+      float row = floor(idx / 4.0);
+      vec2 uv = vec2(
+        (col + clamp(localUv.x, 0.004, 0.996)) * 0.25,
+        (row + clamp(localUv.y, 0.004, 0.996)) * 0.5
       );
+      return texture2D(u_atlas, uv).rgb;
     }
 
-    float fbm2(vec2 p) {
-      float v = 0.0;
-      float a = 0.5;
-      mat2 rot = mat2(0.80, -0.60, 0.60, 0.80);
-      for (int i = 0; i < 4; i++) {
-        v += a * noise2(p);
-        p = rot * p * 2.02;
-        a *= 0.5;
-      }
-      return v;
-    }
-
-    float smin(float a, float b, float k) {
-      float h = clamp(0.5 + 0.5 * (b - a) / k, 0.0, 1.0);
-      return mix(b, a, h) - k * h * (1.0 - h);
-    }
-
-    // Morphing 3D Liquid-Chrome Metaball Cluster
-    float mapOrb(vec3 p) {
-      float ph = u_phase;
-
-      // Primary fluid core sculpted by periodic spherical harmonics (exact 2*PI seamless loop)
-      float warp = 0.145 * sin(p.x * 3.1 + ph) * cos(p.y * 2.9 - ph)
-                 + 0.105 * sin(p.z * 3.4 + ph * 2.0) * cos(p.x * 2.3 + ph)
-                 + 0.055 * cos((p.y + p.z) * 4.8 - ph * 2.0);
-      float dCore = length(p) - 1.02 + warp;
-
-      // 3 Orbiting metaball liquid droplets merging into & separating from core
-      vec3 o1 = vec3(cos(ph) * 1.18, sin(ph * 2.0) * 0.42, sin(ph) * 0.95);
-      vec3 o2 = vec3(sin(ph + 2.1) * 1.12, cos(ph) * 0.72, cos(ph + 1.0) * 0.92);
-      vec3 o3 = vec3(cos(ph + 4.2) * 0.95, sin(ph - 1.4) * 0.88, sin(ph * 2.0 + 1.2) * 0.72);
-
-      float d1 = length(p - o1) - 0.34;
-      float d2 = length(p - o2) - 0.28;
-      float d3 = length(p - o3) - 0.24;
-
-      float d = smin(dCore, d1, 0.44);
-      d = smin(d, d2, 0.38);
-      d = smin(d, d3, 0.34);
-
-      // 4th Cursor-reactive liquid satellite pulled softly toward live mouse pointer
-      if (u_wallpaper < 0.5) {
-        vec3 curOrb = vec3(u_ptr.x * 0.82, -u_ptr.y * 0.62, 0.55);
-        float dCur = length(p - curOrb) - 0.26;
-        d = smin(d, dCur, 0.48);
-      }
-
-      return d;
-    }
-
-    vec3 calcNormal(vec3 p) {
-      const float e = 0.0025;
-      vec2 h = vec2(e, -e);
-      return normalize(
-        h.xyy * mapOrb(p + h.xyy) +
-        h.yyx * mapOrb(p + h.yyx) +
-        h.yxy * mapOrb(p + h.yxy) +
-        h.xxx * mapOrb(p + h.xxx)
-      );
+    vec3 sampleBoySequence(vec2 localUv, float progress) {
+      float t = clamp(progress, 0.0, 1.0) * 6.0;
+      float i0 = floor(t);
+      float i1 = min(6.0, i0 + 1.0);
+      float blend = smoothstep(0.0, 1.0, t - i0);
+      vec3 c0 = sampleAtlasFrame(i0, localUv);
+      vec3 c1 = sampleAtlasFrame(i1, localUv);
+      return mix(c0, c1, blend);
     }
 
     void main() {
       vec2 aspect = vec2(u_res.x / max(1.0, u_res.y), 1.0);
-      vec2 uv = (v_uv - 0.5) * aspect;
+      vec2 p = (v_uv - 0.5) * aspect;
 
-      // Center orb cleanly on right field in desktop/wallpaper, lower-center below text on mobile
-      float deskMix = smoothstep(0.65, 1.05, aspect.x);
-      float targetX = mix(0.0, 0.235, deskMix);
-      float targetY = mix(-0.18, 0.08, deskMix);
+      float deskMix = smoothstep(0.75, 1.08, aspect.x);
+      float lookShift = clamp(u_progress, 0.0, 1.0);
+
+      // Desktop places the bust cleanly on the right; mobile frames it in lower studio well; wallpaper keeps hair clear of top badge
+      float targetX = mix(0.0, 0.23, deskMix);
+      float targetY = mix(-0.145, -0.02, deskMix) + lookShift * mix(0.015, 0.022, deskMix);
       if (u_wallpaper > 0.5) {
-        targetX = 0.24;
-        targetY = 0.0;
-      }
-      vec2 orbUv = uv - vec2(aspect.x * targetX + u_ptr.x * 0.045, targetY - u_ptr.y * 0.035);
-
-      // 1. Vibrant Domain-Warped Iridescent Aurora Plasma Backdrop
-      vec2 flow = vec2(cos(u_phase) * 0.35, sin(u_phase) * 0.35);
-      float q1 = fbm2(uv * 1.45 + flow);
-      float q2 = fbm2(uv * 1.95 - flow * 1.2 + vec2(q1 * 1.35, -q1 * 0.95));
-      float auroraMask = smoothstep(0.22, 0.88, q2);
-
-      // Interactive pointer ripple wave
-      float ptrDist = length(uv - vec2(u_ptr.x * 0.45 * aspect.x, -u_ptr.y * 0.45));
-      float ptrGlow = exp(-ptrDist * 2.2) * (u_wallpaper < 0.5 ? 0.24 : 0.0);
-
-      vec3 colBg = vec3(0.024, 0.026, 0.058);
-      vec3 specAura = iridescence(q2 * 0.85 + q1 * 0.45 + u_phase * 0.15915);
-      colBg += specAura * auroraMask * 0.26;
-      colBg += iridescence(q1 * 0.9 + 0.55) * exp(-length(orbUv) * 1.35) * 0.34;
-      colBg += vec3(0.18, 0.82, 1.0) * ptrGlow;
-
-      // 2. Raymarched 3D Liquid-Chrome Morphing Orb (with fast sphere bounding skip)
-      float camDist = u_wallpaper > 0.5 ? 4.35 : mix(5.85, 4.75, deskMix);
-      float fovZoom = u_wallpaper > 0.5 ? 1.18 : mix(1.36, 1.26, deskMix);
-      vec3 ro = vec3(0.0, 0.0, camDist);
-      vec3 rd = normalize(vec3(orbUv * fovZoom, -1.65));
-
-      // Closest approach distance to origin skips outer pixels with 0 raymarch overhead
-      float b = dot(ro, rd);
-      float c = dot(ro, ro) - 1.95 * 1.95;
-      float disc = b * b - c;
-
-      vec3 finalCol = colBg;
-      if (disc > 0.0) {
-        float t = max(0.0, -b - sqrt(disc));
-        float tMax = -b + sqrt(disc);
-        bool hit = false;
-        float minDist = 1e6;
-
-        for (int i = 0; i < 42; i++) {
-          vec3 p = ro + rd * t;
-          float d = mapOrb(p);
-          minDist = min(minDist, d);
-          if (d < 0.0022) {
-            hit = true;
-            break;
-          }
-          t += d * 0.82;
-          if (t > tMax) break;
-        }
-
-        if (hit) {
-          vec3 p = ro + rd * t;
-          vec3 n = calcNormal(p);
-          vec3 vDir = -rd;
-          vec3 refl = reflect(rd, n);
-
-          float fresnel = pow(1.0 - clamp(dot(n, vDir), 0.0, 1.0), 2.4);
-          float spec1 = pow(max(dot(refl, normalize(vec3(-0.55, 0.72, 0.65))), 0.0), 34.0);
-          float spec2 = pow(max(dot(refl, normalize(vec3(0.75, -0.45, 0.55))), 0.0), 24.0);
-
-          // Thin-film iridescent reflection + fluid obsidian liquid chrome interior
-          float filmShift = dot(n, vec3(0.45, 0.65, 0.35)) * 0.48 + fresnel * 0.95 + length(p.xy) * 0.22 + u_phase * 0.15915;
-          vec3 irid = iridescence(filmShift);
-          vec3 innerFilm = iridescence(filmShift + 0.42);
-
-          vec3 orbCol = mix(vec3(0.04, 0.05, 0.12), innerFilm * 0.62, 0.45);
-          orbCol = mix(orbCol, irid * 1.18, clamp(fresnel * 1.15 + 0.18, 0.0, 1.0));
-          orbCol += vec3(0.92, 0.97, 1.0) * spec1 * 0.95;
-          orbCol += iridescence(filmShift + 0.20) * spec2 * 0.68;
-
-          // Subtle edge anti-aliasing blend into glowing plasma halo
-          float rimAlpha = smoothstep(0.0, 0.16, dot(n, vDir));
-          finalCol = mix(colBg + irid * 0.45, orbCol, rimAlpha);
-        } else {
-          // Volumetric rainbow plasma aura hugging the morphing silhouette
-          float halo = exp(-max(0.0, minDist) * 4.2);
-          vec3 haloTint = iridescence(atan(orbUv.y, orbUv.x) * 0.15915 + u_phase * 0.15915 + 0.25);
-          finalCol += haloTint * halo * 0.58;
-        }
+        targetX = 0.22;
+        targetY = -0.065 + lookShift * 0.016;
       }
 
-      // Soft studio radial vignette keeping center bright and edges saturated
-      float vig = smoothstep(1.75, 0.25, length(uv));
-      finalCol *= mix(0.65, 1.05, vig);
+      vec2 center = vec2(aspect.x * targetX, targetY) + vec2(u_ptr.x * 0.018, -u_ptr.y * 0.014);
+      vec2 dp = p - center;
 
-      // Clean subtle grain in live portal; keep wallpaper frames noise-free for smooth GIF compression
+      // 1. Pitch-Black & Crimson Red Studio Cyclorama Backdrop
+      vec3 studioCol = vec3(0.014, 0.012, 0.018);
+
+      // Backlight crimson dome anchored cleanly behind the figure's head & shoulders
+      vec2 lightCenter = center + vec2(u_ptr.x * 0.075, 0.06 - u_ptr.y * 0.055 + lookShift * 0.06);
+      float distDome = length((p - lightCenter) * vec2(0.88, 1.05));
+      float haloStrength = 0.55 + 0.30 * lookShift + 0.06 * sin(u_phase);
+      float crimsonDome = exp(-distDome * 2.55) * haloStrength;
+      float outerMist = exp(-distDome * 1.15) * 0.24;
+
+      // Soft overhead volumetric crimson studio spotlight cone
+      vec2 rayDelta = p - vec2(lightCenter.x + 0.05, 0.62);
+      float coneAngle = atan(rayDelta.x, -rayDelta.y);
+      float coneMask = exp(-abs(coneAngle + 0.06) * 3.1) * smoothstep(1.35, 0.05, length(rayDelta));
+      float rayRipple = 0.85 + 0.15 * noise(vec2(coneAngle * 5.0 + u_phase * 0.25, u_phase * 0.3));
+
+      studioCol += vec3(0.58, 0.04, 0.06) * crimsonDome;
+      studioCol += vec3(0.95, 0.12, 0.15) * pow(crimsonDome, 2.2) * 0.72;
+      studioCol += vec3(0.32, 0.02, 0.03) * outerMist;
+      studioCol += vec3(0.45, 0.04, 0.05) * coneMask * rayRipple * (0.28 + 0.14 * lookShift);
+
+      // Crisp circular studio embers drifting softly upward (no grid-square cells)
       if (u_wallpaper < 0.5) {
-        float grain = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5;
-        finalCol += grain * 0.008;
+        vec2 gridPos = p * 26.0 - vec2(0.0, u_phase * 0.55);
+        vec2 cellId = floor(gridPos);
+        vec2 cellUv = fract(gridPos);
+        float rnd = hash(cellId);
+        float trigger = step(0.985, rnd);
+        vec2 speckCenter = vec2(0.25 + 0.5 * hash(cellId + 3.1), 0.25 + 0.5 * hash(cellId + 7.7));
+        float speck = smoothstep(0.16, 0.02, length(cellUv - speckCenter)) * trigger * outerMist;
+        studioCol += vec3(0.96, 0.28, 0.28) * speck * 0.55;
       }
+
+      // 2. Sculpted Full-Black Boy Sequence (7 poses mapped to scroll & parallax)
+      vec3 finalCol = studioCol;
+      if (u_hasAtlas > 0.5) {
+        float scale = mix(0.68, 0.96, deskMix) * (1.0 + lookShift * 0.045);
+        if (u_wallpaper > 0.5) {
+          scale = 0.90 * (1.0 + lookShift * 0.032);
+        }
+
+        vec2 d = dp / scale;
+        // Subtle 3D head parallax shift on pointer + look-up
+        vec2 localUv = vec2(d.x + 0.5, 0.5 - d.y);
+        localUv.x += u_ptr.x * 0.008 * (1.0 - smoothstep(0.0, 1.0, localUv.y));
+        localUv.y += u_ptr.y * 0.006 * (1.0 - smoothstep(0.0, 1.0, localUv.y));
+
+        if (abs(d.x) < 0.5 && abs(d.y) < 0.5) {
+          vec3 boyTex = sampleBoySequence(localUv, lookShift);
+          float luma = dot(boyTex, vec3(0.299, 0.587, 0.114));
+
+          // Soft border feather so black portrait edges dissolve cleanly into pitch-black studio ground
+          float rectFeather =
+            smoothstep(0.50, 0.36, abs(d.x)) *
+            smoothstep(0.50, 0.36, abs(d.y));
+
+          // Lock deep obsidian shadow interior over head, jaw, neck, and jacket chest
+          float headMask = smoothstep(0.25, 0.15, length((d - vec2(0.01, 0.14)) * vec2(1.18, 0.86)));
+          float torsoMask = smoothstep(0.42, 0.23, length((d - vec2(0.02, -0.24)) * vec2(0.95, 1.15)));
+          float bodyInterior = clamp(max(headMask, torsoMask), 0.0, 1.0);
+
+          float rimSignal = max(0.0, boyTex.r - max(boyTex.g, boyTex.b));
+          vec3 litBoy = boyTex + vec3(0.65, 0.05, 0.07) * rimSignal * (0.24 + 0.34 * lookShift + abs(u_ptr.x) * 0.22);
+
+          vec3 backdropUnderRim = studioCol * (1.0 - bodyInterior);
+          vec3 compositedBoy = max(litBoy, backdropUnderRim * smoothstep(0.14, 0.015, luma));
+          finalCol = mix(studioCol, compositedBoy, rectFeather);
+        }
+      }
+
+      // Clean radial cinema vignette
+      float vig = smoothstep(1.65, 0.28, length(p));
+      finalCol *= mix(0.55, 1.03, vig);
 
       gl_FragColor = vec4(clamp(finalCol, 0.0, 1.0), 1.0);
     }
@@ -243,111 +226,109 @@
     return s;
   }
 
-  let prog, uRes, uPhase, uPtr, uWallpaper;
+  let prog, uRes, uPhase, uPtr, uProgress, uWallpaper, uHasAtlas, uAtlas;
+  let atlasReady = false;
+
   if (gl) {
     prog = gl.createProgram();
     gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vertSrc));
     gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fragSrc));
     gl.linkProgram(prog);
     gl.useProgram(prog);
+
     const buf = gl.createBuffer();
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW);
+    gl.bufferData(
+      gl.ARRAY_BUFFER,
+      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
+      gl.STATIC_DRAW
+    );
     const loc = gl.getAttribLocation(prog, "a_pos");
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
     uRes = gl.getUniformLocation(prog, "u_res");
     uPhase = gl.getUniformLocation(prog, "u_phase");
     uPtr = gl.getUniformLocation(prog, "u_ptr");
+    uProgress = gl.getUniformLocation(prog, "u_progress");
     uWallpaper = gl.getUniformLocation(prog, "u_wallpaper");
-  }
+    uHasAtlas = gl.getUniformLocation(prog, "u_hasAtlas");
+    uAtlas = gl.getUniformLocation(prog, "u_atlas");
 
-  const hudCtx = hudCanvas.getContext("2d");
+    const tex = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 
-  function drawSpectralOrbitHud(phase, ptrX, ptrY) {
-    if (!hudCtx) return;
-    const w = hudCanvas.width;
-    const h = hudCanvas.height;
-    const dpr = isWallpaperMode ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.5);
-    hudCtx.clearRect(0, 0, w, h);
-
-    const aspect = w / Math.max(1, h);
-    const k = Math.min(1, Math.max(0, (aspect - 0.65) / 0.40));
-    const sk = k * k * (3 - 2 * k);
-    let targetX = 0.0 + (0.235 - 0.0) * sk;
-    let targetY = -0.18 + (0.08 - (-0.18)) * sk;
-    if (isWallpaperMode) {
-      targetX = 0.24;
-      targetY = 0.0;
-    }
-
-    const cx = w * (0.5 + targetX) + ptrX * 12 * dpr;
-    const cy = h * (0.5 - targetY) + ptrY * 10 * dpr;
-    const baseRadiusFactor = isWallpaperMode ? 0.34 : 0.28 * (1 - sk) + 0.24 * sk;
-    const r = Math.min(w, h) * baseRadiusFactor;
-
-    hudCtx.save();
-    hudCtx.translate(cx, cy);
-
-    // Dual counter-rotating rainbow prism arcs framing the morphing metaball core
-    const grad = hudCtx.createLinearGradient(-r, -r, r, r);
-    grad.addColorStop(0, "rgba(34, 211, 238, 0.72)");
-    grad.addColorStop(0.35, "rgba(168, 85, 247, 0.70)");
-    grad.addColorStop(0.7, "rgba(236, 72, 153, 0.70)");
-    grad.addColorStop(1, "rgba(245, 158, 11, 0.68)");
-
-    hudCtx.rotate(phase);
-    hudCtx.strokeStyle = grad;
-    hudCtx.lineWidth = 1.5 * dpr;
-    hudCtx.beginPath();
-    hudCtx.arc(0, 0, r * 1.04, 0.15, Math.PI * 0.58);
-    hudCtx.stroke();
-    hudCtx.beginPath();
-    hudCtx.arc(0, 0, r * 1.04, Math.PI + 0.15, Math.PI * 1.58);
-    hudCtx.stroke();
-
-    // Subtle calibration hairlines
-    hudCtx.rotate(-phase * 2.0);
-    hudCtx.strokeStyle = "rgba(255, 255, 255, 0.18)";
-    hudCtx.lineWidth = 0.9 * dpr;
-    hudCtx.setLineDash([2 * dpr, 9 * dpr]);
-    hudCtx.beginPath();
-    hudCtx.arc(0, 0, r * 1.15, 0, Math.PI * 2);
-    hudCtx.stroke();
-    hudCtx.restore();
+    const img = new Image();
+    img.onload = () => {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, 0);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      atlasReady = true;
+      window.__atlasLoaded = true;
+      if (isWallpaperMode) renderFrame(0);
+    };
+    img.src = "./assets/boy-atlas.jpg";
   }
 
   function resize() {
-    const dpr = isWallpaperMode ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.35);
+    const dpr = isWallpaperMode ? 1.0 : Math.min(window.devicePixelRatio || 1, 1.5);
     const w = Math.max(1, Math.floor(window.innerWidth * dpr));
     const h = Math.max(1, Math.floor(window.innerHeight * dpr));
-    plasmaCanvas.width = w;
-    plasmaCanvas.height = h;
-    hudCanvas.width = w;
-    hudCanvas.height = h;
+    canvas.width = w;
+    canvas.height = h;
     if (gl) gl.viewport(0, 0, w, h);
   }
 
   function renderFrame(phase) {
     pointer.x += (pointer.tx - pointer.x) * 0.08;
     pointer.y += (pointer.ty - pointer.y) * 0.08;
+    if (!isWallpaperMode) {
+      scrollState.raw = computeScrollProgress();
+      scrollState.current += (scrollState.raw - scrollState.current) * 0.14;
+      updatePoseUI(scrollState.current);
+    }
 
     if (gl) {
       gl.useProgram(prog);
-      gl.uniform2f(uRes, plasmaCanvas.width, plasmaCanvas.height);
+      gl.uniform2f(uRes, canvas.width, canvas.height);
       gl.uniform1f(uPhase, phase);
       gl.uniform2f(uPtr, pointer.x, pointer.y);
+      gl.uniform1f(uProgress, scrollState.current);
       gl.uniform1f(uWallpaper, isWallpaperMode ? 1.0 : 0.0);
+      gl.uniform1f(uHasAtlas, atlasReady ? 1.0 : 0.0);
+      gl.uniform1i(uAtlas, 0);
       gl.drawArrays(gl.TRIANGLES, 0, 6);
     }
-
-    drawSpectralOrbitHud(phase, pointer.x, pointer.y);
   }
 
+  function smoothstep01(x) {
+    const t = Math.max(0, Math.min(1, x));
+    return t * t * (3 - 2 * t);
+  }
+
+  // Used during headless GIF capture: seamless periodic cycle (hold resting -> lookup & remove glasses -> hold up -> ease back)
   window.__renderCaptureFrame = (tNorm) => {
     const phase = tNorm * Math.PI * 2.0;
-    pointer.x = Math.sin(phase) * 0.08;
-    pointer.y = Math.cos(phase) * 0.06;
+    let p = 0;
+    if (tNorm < 0.14) {
+      p = 0.0;
+    } else if (tNorm < 0.50) {
+      p = smoothstep01((tNorm - 0.14) / 0.36);
+    } else if (tNorm < 0.72) {
+      p = 1.0;
+    } else {
+      p = 1.0 - smoothstep01((tNorm - 0.72) / 0.28);
+    }
+    scrollState.raw = p;
+    scrollState.current = p;
+    pointer.x = Math.sin(phase) * 0.16;
+    pointer.y = Math.cos(phase) * 0.08;
     renderFrame(phase);
   };
 
@@ -357,7 +338,7 @@
   if (isWallpaperMode) {
     renderFrame(0);
   } else {
-    let start = performance.now();
+    const start = performance.now();
     const tick = (now) => {
       const phase = ((now - start) * 0.00055) % (Math.PI * 2);
       renderFrame(phase);
@@ -366,18 +347,15 @@
     requestAnimationFrame(tick);
   }
 
-  // Iridescent Holographic Card Pointer Tilt & Spectrum Tracking
   if (!isWallpaperMode && !reduceMotion) {
     document.querySelectorAll(".holo-card").forEach((card) => {
       card.addEventListener("pointermove", (e) => {
         const r = card.getBoundingClientRect();
         const nx = (e.clientX - r.left) / r.width;
         const ny = (e.clientY - r.top) / r.height;
-        card.style.setProperty("--mx", `${(nx * 100).toFixed(1)}%`);
-        card.style.setProperty("--my", `${(ny * 100).toFixed(1)}%`);
-        const rx = ((0.5 - ny) * 9).toFixed(2);
-        const ry = ((nx - 0.5) * 9).toFixed(2);
-        card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-3px)`;
+        const rx = ((0.5 - ny) * 6).toFixed(2);
+        const ry = ((nx - 0.5) * 6).toFixed(2);
+        card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
       });
       card.addEventListener("pointerleave", () => {
         card.style.transform = "";
@@ -387,11 +365,13 @@
 
   if (typingEl && !isWallpaperMode) {
     const lines = [
-      "Morphing WebGL2 Iridescent Shaders & Rust WASM...",
-      "Active: AniPlay Native 120Hz C++ JSI Engine (72★)",
-      "Online: WALL-E Embodied Pi 5 + Gemini Live Agent",
+      "Rust WASM + WebGL2 Graphics & Native Systems",
+      "AniPlay 120Hz C++ JSI Android Client (72★)",
+      "WALL-E Embodied Pi 5 + Gemini Live Agent",
     ];
-    let li = 0, ci = 0, deleting = false;
+    let li = 0;
+    let ci = 0;
+    let deleting = false;
     const stepTyping = () => {
       const target = lines[li];
       if (!deleting) {
@@ -399,7 +379,7 @@
         typingEl.textContent = target.slice(0, ci);
         if (ci >= target.length) {
           deleting = true;
-          setTimeout(stepTyping, 1800);
+          setTimeout(stepTyping, 1900);
           return;
         }
         setTimeout(stepTyping, 34);
